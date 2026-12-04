@@ -7,6 +7,13 @@
 -- same one kiss-translator ships), so no personal key is needed. Chosen over the
 -- Microsoft Edge endpoint for noticeably better translation quality.
 --
+-- The key is unofficial, so Google may rate-limit, rotate or retire it. Fallbacks:
+-- the Microsoft Edge free endpoint (POST https://edge.microsoft.com/translate/
+-- translatetext?from=&to=zh-Hans&isEnterpriseClient=false, JSON string array in
+-- and out; the previous backend, see git history), Google `translate_a/single`
+-- (one text per request), or a keyed API. Only M.config, request() and the
+-- response parsing would need to change.
+--
 -- Design notes:
 -- * HTTP goes through `vim.system` + system curl (no plugin dependency); the JSON
 --   body is passed via stdin so no argv escaping is needed.

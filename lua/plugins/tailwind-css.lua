@@ -1,7 +1,18 @@
 -- Plain cssls reports Tailwind directives (`@apply`, `@theme`, ...) as
 -- unknown at-rules. For CSS buffers that use Tailwind, swap cssls for the
--- Tailwind-aware `css-language-server` bundled with tailwindcss-language-server.
--- See docs/tailwind-css.md.
+-- Tailwind-aware `css-language-server` bundled with tailwindcss-language-server
+-- (installed by the lang.tailwind extra). It is the same CSS service with
+-- Tailwind preprocessing, so real CSS errors are still reported. Relaxing
+-- cssls lint settings per buffer is not possible: settings are per client, and
+-- Neovim answers workspace/configuration without looking at scopeUri.
+-- Filetype stays `css`, so Treesitter, Prettier and mini-hipatterns are unaffected.
+--
+-- Limits:
+-- * Detection runs when a client would attach. After adding the first Tailwind
+--   directive to a plain CSS file, run :e to re-evaluate.
+-- * node_modules/.bin/css-language-server is an internal layout of the Mason
+--   package. If it moves, Tailwind buffers silently fall back to cssls and the
+--   "Unknown at rule" errors return.
 
 local root_markers = { "package.json", ".git" }
 

@@ -1,6 +1,7 @@
 -- Gruvbox hard in both modes; 'background' follows the terminal (see
 -- lua/config/options.lua). Signs and floats share Normal's bg instead of bg1,
 -- so the overrides are per background and swapped before each (re)load.
+-- The Avante groups only have a light variant; Avante is not installed.
 local overrides = {
   light = {
     SignColumn = { bg = "#f9f5d7" },

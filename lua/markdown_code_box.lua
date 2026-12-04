@@ -21,6 +21,10 @@
 -- right edge can sit at a fixed window column. The top and bottom lines are
 -- hidden while the cursor is on them (the raw ``` fence shows instead), the
 -- side bars are not, so the code text never shifts under the cursor.
+--
+-- Known limit: tabs, or other inline virtual text on a code line, can put the
+-- right edge in the wrong column, because the edge column is computed from
+-- display width while the "│ " prefix shifts the text by two cells.
 
 local M = {}
 

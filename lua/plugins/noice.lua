@@ -34,10 +34,16 @@ return {
       -- this message once per session. Nothing is broken: the other
       -- watchers (per-module directories) still work.
       --
+      -- The route only hides the message; the watcher is skipped either way.
+      -- Not done instead: disabling didChangeWatchedFiles for gopls (it would
+      -- miss go.mod / go.work edits made outside Neovim), or patching
+      -- vim._watch (lost on every Neovim upgrade).
+      --
       -- Remove this route when either side is fixed: gopls stops registering
       -- a watcher for a non-existent vendor directory, or Neovim demotes
       -- this ENOENT to a log entry (the source has a TODO for an `nvim_log`
-      -- API). See docs/gopls-vendor-watch-notify.md.
+      -- API). To check, drop the route and open a non-vendored go.work
+      -- project (e.g. ~/Projects/Phi/janus).
       {
         filter = {
           event = "notify",

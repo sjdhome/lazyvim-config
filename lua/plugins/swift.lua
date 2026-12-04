@@ -1,5 +1,18 @@
--- Swift support for SwiftPM packages. LazyVim has no official Swift extra yet.
--- See docs/swift.md for the decisions and the removal condition.
+-- Swift support for SwiftPM packages and standalone .swift files, shaped like a
+-- LazyVim lang extra. Xcode app projects are out of scope: sourcekit-lsp would
+-- need xcode-build-server and a per-project buildServer.json to index them.
+--
+-- Delete this file once LazyVim ships an official `lang.swift` extra (upstream
+-- PRs #3123 and #3131 were closed waiting for Mason packages); compare the
+-- choices below before switching.
+--
+-- Nothing here comes from Mason: sourcekit-lsp, `swift format` and lldb-dap ship
+-- with Xcode, swiftlint comes from Homebrew. Without Xcode this spec does nothing
+-- useful. The treesitter parser is generated from its grammar on install, which
+-- needs Mason's tree-sitter CLI and Node.js.
+--
+-- Known gaps: swiftlint lints the saved file, so diagnostics lag unsaved edits;
+-- the debug launch shows a picker even when there is only one executable.
 
 local swiftlint_config_name = ".swiftlint.yml"
 
@@ -37,7 +50,10 @@ return {
   },
 
   -- `swift format` from the Xcode toolchain. It reads the nearest .swift-format and uses its
-  -- default style when there is none. Format on save is off globally (vim.g.autoformat).
+  -- default style (2 spaces, 100 columns) when there is none. That is acceptable only because
+  -- format on save is off globally (vim.g.autoformat); if it is turned on, projects without a
+  -- .swift-format would be rewritten on save. Having a conform formatter also means LazyVim
+  -- never falls back to sourcekit-lsp formatting.
   {
     "stevearc/conform.nvim",
     optional = true,
@@ -98,7 +114,8 @@ return {
           type = "lldb-dap",
           request = "launch",
           name = "Launch SwiftPM executable (debug build)",
-          -- Run `swift build` first; this only locates the output. The bin path is asked from SwiftPM
+          -- Run `swift build` first, with Neovim's cwd at the package root; this only locates the
+          -- output. The bin path is asked from SwiftPM
           -- because its layout changes between versions (`.build/debug` is now a symlink).
           program = function()
             local bin = vim.trim(vim.fn.system({ "swift", "build", "--show-bin-path" }))
